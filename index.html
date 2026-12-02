@@ -1089,7 +1089,9 @@
 
                 // 처음에는 종합 탭을 열고, 영상 탭은 가장 최근 등록분이 보이도록 맞춥니다.
                 appState.tabOffset = Math.max(0, reports.length - VISIBLE_VIDEO_TABS);
-                activateTab('overview');
+                // config의 default_tab(영상 id)이 있으면 그 탭으로 시작, 없으면 종합 탭.
+                const defaultTab = reports.some(report => report.id === config.default_tab) ? config.default_tab : 'overview';
+                activateTab(defaultTab);
             } catch (error) {
                 console.error(error);
                 document.getElementById('overviewSection').innerHTML = `
