@@ -1171,8 +1171,6 @@
         // ---------- 종합 탭 ----------
         const SMALL_SAMPLE = 30;      // 이보다 분석 댓글이 적으면 '표본 적음' 표시
         const MIN_CELL_COUNT = 5;     // 주제별 부정 비중은 이 건수 이상일 때만 표시
-        const VIEW_CURVE_DAYS = 30;   // 조회수 추이 비교 구간(게재 후 일수)
-        const videoPalette = ['#2563eb', '#f59e0b', '#0d9488', '#7c3aed', '#db2777', '#64748b', '#0891b2', '#a16207'];
 
         function parseKstTime(value) {
             if (!value) return null;
@@ -1293,28 +1291,13 @@
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-xl-6">
-                        <div class="card-panel">
-                            <div class="panel-header">
-                                <h3 class="panel-title">게재 후 조회수 추이</h3>
-                                <p class="panel-subtitle">게재 시점을 0일로 맞춰 초기 확산 속도를 비교합니다(로그 눈금, 최대 ${VIEW_CURVE_DAYS}일).</p>
-                            </div>
-                            <div class="panel-body">
-                                <div id="overviewViewCurveChart" class="chart-container short"><div class="empty-msg">차트 로딩 중...</div></div>
-                            </div>
-                        </div>
+                <div class="card-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">주제별 부정 비중</h3>
+                        <p class="panel-subtitle">각 영상에서 주제별 댓글 중 부정 댓글의 비율입니다. 색이 진할수록 부정이 많고, ${MIN_CELL_COUNT}건 미만은 표시하지 않습니다.</p>
                     </div>
-                    <div class="col-xl-6">
-                        <div class="card-panel">
-                            <div class="panel-header">
-                                <h3 class="panel-title">주제별 부정 비중</h3>
-                                <p class="panel-subtitle">각 영상에서 주제별 댓글 중 부정 댓글의 비율입니다. 색이 진할수록 부정이 많고, ${MIN_CELL_COUNT}건 미만은 표시하지 않습니다.</p>
-                            </div>
-                            <div class="panel-body">
-                                ${renderNegativeHeatmap(bundles)}
-                            </div>
-                        </div>
+                    <div class="panel-body">
+                        ${renderNegativeHeatmap(bundles)}
                     </div>
                 </div>
             `;
@@ -1322,8 +1305,6 @@
             overviewSection.querySelectorAll('[data-report-id]').forEach(row => {
                 row.addEventListener('click', () => activateTab(row.dataset.reportId));
             });
-
-            renderViewCurveChart(bundles);
         }
 
         function renderNegativeHeatmap(bundles) {
@@ -1356,40 +1337,6 @@
                     </table>
                 </div>
             `;
-        }
-
-        function renderViewCurveChart(bundles) {
-            const container = prepareChartContainer('overviewViewCurveChart');
-            if (!container) return;
-
-            const traces = bundles.map((bundle, index) => {
-                const start = parseKstTime(bundle.report.video_start_at);
-                const points = start === null ? [] : bundle.stats
-                    .map(row => ({ day: (parseKstTime(row.timestamp) - start) / 86400000, views: row.view_count }))
-                    .filter(point => point.day > 0 && point.day <= VIEW_CURVE_DAYS && point.views > 0);
-                return {
-                    x: points.map(point => Math.round(point.day * 100) / 100),
-                    y: points.map(point => point.views),
-                    type: 'scatter',
-                    mode: 'lines',
-                    name: bundle.report.tab_label || bundle.report.start_date,
-                    line: { color: videoPalette[index % videoPalette.length], width: 2.5 },
-                    hovertemplate: `${escapeHtml(bundle.report.tab_label)}<br>게재 %{x:.1f}일 후<br>조회수 %{y:,}<extra></extra>`
-                };
-            }).filter(trace => trace.x.length);
-
-            if (!traces.length) {
-                container.innerHTML = '<div class="empty-msg">비교할 조회수 데이터가 없습니다.</div>';
-                return;
-            }
-
-            Plotly.newPlot('overviewViewCurveChart', traces, {
-                margin: { t: 10, b: isMobile ? 96 : 70, l: 56, r: 12 },
-                xaxis: { title: isMobile ? '' : '게재 후 경과일', range: [0, VIEW_CURVE_DAYS], tickfont: { size: chartFontSize }, gridcolor: 'rgba(148, 163, 184, 0.22)' },
-                yaxis: { type: 'log', tickfont: { size: chartFontSize }, gridcolor: 'rgba(148, 163, 184, 0.22)' },
-                legend: { orientation: 'h', y: isMobile ? -0.18 : -0.28, x: 0.5, xanchor: 'center' },
-                hovermode: 'closest'
-            }, configOptions);
         }
 
         function renderDetail(reportId) {
