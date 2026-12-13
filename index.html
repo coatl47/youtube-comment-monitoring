@@ -857,7 +857,13 @@
             '기금화': '기관 운영 등 기타',
             '기관 운영 등 기타': '기관 운영 등 기타',
             '기관 운영': '기관 운영 등 기타',
-            '기타': '기관 운영 등 기타'
+            '기타': '기관 운영 등 기타',
+            // 뉴스핌TV 영상 고유 주제 → 종합 탭 공통 4분류
+            '기금 팽창기 투자 전략': '기금운용성과',
+            '리밸런싱 유예': '리밸런싱',
+            '기금형 퇴직연금': '기관 운영 등 기타',
+            '생애 첫 연금보험료 지원': '기관 운영 등 기타',
+            '기관운영 등': '기관 운영 등 기타'
         };
         const isMobile = window.innerWidth < 768;
         const chartFontSize = isMobile ? 11 : 12;
@@ -1072,8 +1078,9 @@
                 const loadedBundles = await Promise.all(
                     reports.map(async report => {
                         const [statsRows, commentRows, overviewRows] = await Promise.all([
-                            parseCsv(`video_stats/video_stats_${report.start_date}.csv`),
-                            parseCsv(`analyzed_comments/analyzed_comments_${report.start_date}.csv`),
+                            // 막 등록해 아직 수집 전인 영상은 파일이 없으므로 빈 데이터로 처리합니다.
+                            parseCsv(`video_stats/video_stats_${report.start_date}.csv`).catch(() => []),
+                            parseCsv(`analyzed_comments/analyzed_comments_${report.start_date}.csv`).catch(() => []),
                             report.overview_comments_file ? parseCsv(report.overview_comments_file).catch(() => null) : null
                         ]);
                         return buildBundle(report, statsRows, commentRows, overviewRows);
@@ -1089,8 +1096,11 @@
 
                 // 처음에는 종합 탭을 열고, 영상 탭은 가장 최근 등록분이 보이도록 맞춥니다.
                 appState.tabOffset = Math.max(0, reports.length - VISIBLE_VIDEO_TABS);
-                // config의 default_tab(영상 id)이 있으면 그 탭으로 시작, 없으면 종합 탭.
-                const defaultTab = reports.some(report => report.id === config.default_tab) ? config.default_tab : 'overview';
+                // config의 default_tab: 'latest'면 게재일이 가장 최근인 영상, 영상 id면 그 탭, 없으면 종합 탭.
+                const latestReport = [...reports].sort((a, b) => String(b.video_start_at || '').localeCompare(String(a.video_start_at || '')))[0];
+                const defaultTab = config.default_tab === 'latest' && latestReport
+                    ? latestReport.id
+                    : (reports.some(report => report.id === config.default_tab) ? config.default_tab : 'overview');
                 activateTab(defaultTab);
             } catch (error) {
                 console.error(error);

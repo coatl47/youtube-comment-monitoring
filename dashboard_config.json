@@ -1,7 +1,7 @@
 {
   "dashboard_title": "국민연금 이사장 유튜브 여론 모니터링",
   "default_report_id": "youtube_u_Me8OwzAa8",
-  "default_tab": "sampro_ceo_ep1_20260423",
+  "default_tab": "latest",
   "default_prompt_file": "prompt/prompt_base.txt",
   "reports": [
     {
@@ -83,6 +83,17 @@
       "enabled": true,
       "collect_enabled": true,
       "comment_timeline_file": "comment_timeline/comment_timeline_20261119_164429.csv"
+    },
+    {
+      "id": "youtube_32ExNgPhl1g",
+      "tab_label": "뉴스핌TV",
+      "video_title": "[피플N이슈] 김성주 연금공단 이사장 \"국민연금 202조 감소, 이란 전쟁·AI 붐 시장 조정 탓\"",
+      "video_url": "https://www.youtube.com/watch?v=32ExNgPhl1g",
+      "start_date": "20261214_073435",
+      "video_start_at": "2026-12-14 06:00:23",
+      "prompt_file": "prompt/prompt_youtube_32ExNgPhl1g.txt",
+      "enabled": true,
+      "collect_enabled": true
     }
   ]
 }
